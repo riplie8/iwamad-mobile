@@ -1,4 +1,4 @@
-import React from 'react';
+import { memo } from 'react';
 import { Pressable, Text, StyleSheet } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { FadeIn, FadeOut, LinearTransition, ZoomIn } from 'react-native-reanimated';
@@ -6,12 +6,12 @@ import type { CampusEvent } from '../data/events';
 
 interface EventRowProps {
   event: CampusEvent;
-  onPress: () => void;
-  onToggleSaved: () => void;
+  onOpen: (id: number) => void;
+  onToggleSaved: (id: number) => void;
   isSaved: boolean;
 }
 
-export default function EventRow({ event, onPress, onToggleSaved, isSaved }: EventRowProps) {
+const EventRow = memo(function EventRow({ event, onOpen, onToggleSaved, isSaved }: EventRowProps) {
   return (
     <Animated.View
       entering={FadeIn}
@@ -24,7 +24,7 @@ export default function EventRow({ event, onPress, onToggleSaved, isSaved }: Eve
         renderRightActions={(_progress, _translation, swipeable) => (
           <Pressable
             onPress={() => {
-              onToggleSaved();
+              onToggleSaved(event.id);
               swipeable.close();
             }}
             style={styles.action}
@@ -34,8 +34,8 @@ export default function EventRow({ event, onPress, onToggleSaved, isSaved }: Eve
         )}
       >
         <Pressable
-          onPress={onPress}
-          onLongPress={onToggleSaved}
+          onPress={() => onOpen(event.id)}
+          onLongPress={() => onToggleSaved(event.id)}
           style={({ pressed }) => [
             styles.card,
             pressed && styles.cardPressed,
@@ -52,7 +52,9 @@ export default function EventRow({ event, onPress, onToggleSaved, isSaved }: Eve
       </Swipeable>
     </Animated.View>
   );
-}
+});
+
+export default EventRow;
 
 const styles = StyleSheet.create({
   title: {

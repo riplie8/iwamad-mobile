@@ -5,6 +5,10 @@ import { useEvents } from '../../src/hooks/useEvents';
 import { useSavedIds } from '../../src/hooks/useSavedIds';
 import EventRow from '../../src/components/EventRow';
 
+function openEvent(id: number) {
+  router.push(`/events/${id}`);
+}
+
 export default function EventsScreen() {
   const { data, isPending, isError, error, refetch, isRefetching } = useEvents();
   const [searchQuery, setSearchQuery] = useState('');
@@ -57,8 +61,8 @@ export default function EventsScreen() {
           <EventRow
             event={item}
             isSaved={savedIds.includes(item.id)}
-            onPress={() => router.push(`/events/${item.id}`)}
-            onToggleSaved={() => toggleSaved(item.id)}
+            onOpen={openEvent}
+            onToggleSaved={toggleSaved}
           />
         )}
         ListEmptyComponent={<Text style={styles.emptyText}>No events match</Text>}
